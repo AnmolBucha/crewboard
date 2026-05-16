@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -12,6 +12,81 @@
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  :root {
+    --theme-bg: 248 250 252;
+    --theme-surface: 255 255 255;
+    --theme-card: 255 255 255;
+    --theme-border: 226 232 240;
+    --theme-text: 15 23 42;
+    --theme-muted: 100 116 139;
+    --theme-primary: 99 102 241;
+    --theme-primary-light: 129 140 248;
+    --theme-accent: 6 182 212;
+    --theme-sidebar-bg: 11 14 26;
+    --theme-sidebar-text: 226 232 240;
+    --theme-sidebar-muted: 148 163 184;
+  }
+
+  .theme-midnight-tech {
+    --theme-bg: 11 14 26;
+    --theme-surface: 18 22 41;
+    --theme-card: 26 31 58;
+    --theme-border: 42 47 82;
+    --theme-text: 226 232 240;
+    --theme-muted: 148 163 184;
+    --theme-primary: 99 102 241;
+    --theme-primary-light: 129 140 248;
+    --theme-accent: 6 182 212;
+    --theme-sidebar-bg: 8 10 20;
+    --theme-sidebar-text: 226 232 240;
+    --theme-sidebar-muted: 148 163 184;
+  }
+
+  .theme-aurora-light {
+    --theme-bg: 248 250 252;
+    --theme-surface: 255 255 255;
+    --theme-card: 255 255 255;
+    --theme-border: 226 232 240;
+    --theme-text: 15 23 42;
+    --theme-muted: 100 116 139;
+    --theme-primary: 99 102 241;
+    --theme-primary-light: 129 140 248;
+    --theme-accent: 59 130 246;
+    --theme-sidebar-bg: 15 23 42;
+    --theme-sidebar-text: 226 232 240;
+    --theme-sidebar-muted: 148 163 184;
+  }
+
+  .theme-forest-focus {
+    --theme-bg: 15 23 30;
+    --theme-surface: 22 33 44;
+    --theme-card: 30 46 58;
+    --theme-border: 45 65 80;
+    --theme-text: 226 232 240;
+    --theme-muted: 148 163 184;
+    --theme-primary: 16 185 129;
+    --theme-primary-light: 52 211 153;
+    --theme-accent: 6 182 212;
+    --theme-sidebar-bg: 10 18 24;
+    --theme-sidebar-text: 226 232 240;
+    --theme-sidebar-muted: 148 163 184;
+  }
+
+  .theme-sunset-studio {
+    --theme-bg: 18 12 20;
+    --theme-surface: 28 20 32;
+    --theme-card: 38 28 48;
+    --theme-border: 55 42 65;
+    --theme-text: 226 232 240;
+    --theme-muted: 168 148 178;
+    --theme-primary: 249 115 22;
+    --theme-primary-light: 251 146 60;
+    --theme-accent: 236 72 153;
+    --theme-sidebar-bg: 14 8 18;
+    --theme-sidebar-text: 226 232 240;
+    --theme-sidebar-muted: 168 148 178;
   }
 }
 
@@ -29,5 +104,41 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .glass {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, rgb(var(--theme-primary)), rgb(var(--theme-accent)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .glow-primary {
+    box-shadow: 0 0 20px rgba(var(--theme-primary), 0.15), 0 0 40px rgba(var(--theme-primary), 0.08);
+  }
+
+  .shimmer-bg {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
   }
 }

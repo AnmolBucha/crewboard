@@ -1,8 +1,8 @@
-# Planify Team Task Manager
+# CrewBoard — Modern Team Task Management
 
 ## Overview
 
-Planify is a Team Task Manager built with React, Vite, TypeScript, Tailwind CSS, and Supabase. It supports email/password authentication, protected app routes, project boards, project members, tasks, priorities, due dates, and dashboard reporting.
+CrewBoard is a modern team task management platform built with React, Vite, TypeScript, Tailwind CSS, and Supabase. It supports email/password authentication, protected app routes, project boards, project members, tasks, priorities, due dates, dashboard reporting, and 4 theme modes.
 
 The app uses Supabase Auth for user sessions and Supabase Postgres with row-level security for project, member, task, profile, and activity data.
 

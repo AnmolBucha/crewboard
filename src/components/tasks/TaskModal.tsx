@@ -6,7 +6,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Trash2, Calendar, Tag, User, Flag, AlertTriangle } from 'lucide-react';
 import type { TaskWithMeta, Profile, TaskStatus, TaskPriority } from '../../lib/database.types';
 import { useTasks } from '../../contexts/TaskContext';
-import { PRIORITY_CONFIG, STATUS_CONFIG, WORKFLOW_STATUSES, normalizeWorkflowStatus, getInitials, getAvatarColor } from '../../lib/utils';
+import { useTheme } from '../../contexts/ThemeContext';
+import {
+  PRIORITY_CONFIG,
+  STATUS_CONFIG,
+  WORKFLOW_STATUSES,
+  normalizeWorkflowStatus,
+  getInitials,
+  getAvatarColor,
+} from '../../lib/utils';
 import toast from 'react-hot-toast';
 
 const schema = z.object({
@@ -32,8 +40,17 @@ interface Props {
   currentUserId?: string;
 }
 
-export default function TaskModal({ task, projectId, members, onClose, defaultStatus, isAdmin, currentUserId }: Props) {
+export default function TaskModal({
+  task,
+  projectId,
+  members,
+  onClose,
+  defaultStatus,
+  isAdmin,
+  currentUserId,
+}: Props) {
   const { createTask, updateTask, deleteTask } = useTasks();
+  const { theme } = useTheme();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const isEdit = !!task;
@@ -41,9 +58,16 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
   const canUpdateStatus = isAdmin || task?.assigned_to === currentUserId;
   const canDelete = isAdmin;
   const statusOnlyMode = isEdit && !canEditDetails && canUpdateStatus;
-  const toWorkflowStatus = (status: TaskStatus): WorkflowStatus => normalizeWorkflowStatus(status) as WorkflowStatus;
+  const toWorkflowStatus = (status: TaskStatus): WorkflowStatus =>
+    normalizeWorkflowStatus(status) as WorkflowStatus;
+  const isDark = theme !== 'aurora-light';
 
-  const { register, handleSubmit, reset, formState: { errors, isDirty } } = useForm<FormData>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isDirty },
+  } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       title: task?.title ?? '',
@@ -125,7 +149,7 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
         <motion.div
@@ -133,25 +157,36 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97, y: 12 }}
           transition={{ duration: 0.18 }}
-          className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+          className={`w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border shadow-xl ${
+            isDark
+              ? 'border-white/10 bg-[rgb(var(--theme-card))]'
+              : 'border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-surface))]'
+          }`}
         >
-          <div className="flex items-center justify-between p-5 pb-4 border-b border-slate-100">
-            <h2 className="text-base font-semibold text-slate-900">
+          <div
+            className={`flex items-center justify-between border-b p-5 pb-4 ${
+              isDark ? 'border-white/10' : 'border-[rgb(var(--theme-border))]'
+            }`}
+          >
+            <h2 className="text-base font-bold text-[rgb(var(--theme-text))]">
               {isEdit ? 'Edit Task' : 'New Task'}
             </h2>
-            <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 rounded-md hover:bg-slate-100 transition-colors">
+            <button
+              onClick={onClose}
+              className="rounded-lg p-1 text-[rgb(var(--theme-muted))] transition-colors hover:bg-[rgb(var(--theme-bg))] hover:text-[rgb(var(--theme-text))]"
+            >
               <X size={16} />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="p-5 space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 p-5">
             <div>
               <input
                 {...register('title')}
                 type="text"
                 placeholder="Task title..."
                 disabled={!canEditDetails}
-                className="w-full text-sm font-medium text-slate-900 placeholder-slate-300 outline-none border-0 bg-transparent p-0 focus:ring-0 disabled:text-slate-500"
+                className="w-full border-0 bg-transparent p-0 text-sm font-bold text-[rgb(var(--theme-text))] placeholder-[rgb(var(--theme-muted))] outline-none focus:ring-0 disabled:text-[rgb(var(--theme-muted))]"
                 autoFocus={!isEdit}
               />
               {errors.title && <p className="mt-1 text-xs text-red-500">{errors.title.message}</p>}
@@ -163,20 +198,24 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
                 placeholder="Add a description..."
                 rows={3}
                 disabled={!canEditDetails}
-                className="w-full text-sm text-slate-600 placeholder-slate-400 outline-none border border-slate-100 rounded-lg p-3 bg-slate-50 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                className={`w-full resize-none rounded-xl border p-3 text-sm text-[rgb(var(--theme-text))] placeholder-[rgb(var(--theme-muted))] outline-none transition focus:ring-2 focus:ring-[rgb(var(--theme-primary))]/20 ${
+                  isDark
+                    ? 'border-white/10 bg-[rgb(var(--theme-bg))]'
+                    : 'border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-bg))]'
+                }`}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-1.5">
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--theme-muted))]">
                   <Flag size={11} />
                   Status
                 </label>
                 <select
                   {...register('status')}
                   disabled={!canUpdateStatus}
-                  className="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-slate-700 disabled:bg-slate-50 disabled:text-slate-400"
+                  className="w-full rounded-xl border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-surface))] px-2.5 py-2 text-sm text-[rgb(var(--theme-text))] transition focus:outline-none focus:ring-2 focus:ring-[rgb(var(--theme-primary))]/20 disabled:bg-[rgb(var(--theme-bg))] disabled:text-[rgb(var(--theme-muted))]"
                 >
                   {WORKFLOW_STATUSES.map((s) => (
                     <option key={s} value={s}>{STATUS_CONFIG[s].label}</option>
@@ -185,14 +224,14 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
               </div>
 
               <div>
-                <label className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-1.5">
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--theme-muted))]">
                   <AlertTriangle size={11} />
                   Priority
                 </label>
                 <select
                   {...register('priority')}
                   disabled={!canEditDetails}
-                  className="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-slate-700"
+                  className="w-full rounded-xl border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-surface))] px-2.5 py-2 text-sm text-[rgb(var(--theme-text))] transition focus:outline-none focus:ring-2 focus:ring-[rgb(var(--theme-primary))]/20 disabled:bg-[rgb(var(--theme-bg))] disabled:text-[rgb(var(--theme-muted))]"
                 >
                   {(['low', 'medium', 'high', 'urgent'] as TaskPriority[]).map((p) => (
                     <option key={p} value={p}>{PRIORITY_CONFIG[p].label}</option>
@@ -201,7 +240,7 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
               </div>
 
               <div>
-                <label className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-1.5">
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--theme-muted))]">
                   <Calendar size={11} />
                   Due date
                 </label>
@@ -209,19 +248,19 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
                   {...register('due_date')}
                   type="date"
                   disabled={!canEditDetails}
-                  className="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-slate-700"
+                  className="w-full rounded-xl border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-surface))] px-2.5 py-2 text-sm text-[rgb(var(--theme-text))] transition focus:outline-none focus:ring-2 focus:ring-[rgb(var(--theme-primary))]/20 disabled:bg-[rgb(var(--theme-bg))] disabled:text-[rgb(var(--theme-muted))]"
                 />
               </div>
 
               <div>
-                <label className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-1.5">
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--theme-muted))]">
                   <User size={11} />
                   Assignee
                 </label>
                 <select
                   {...register('assigned_to')}
                   disabled={!canEditDetails}
-                  className="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-slate-700"
+                  className="w-full rounded-xl border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-surface))] px-2.5 py-2 text-sm text-[rgb(var(--theme-text))] transition focus:outline-none focus:ring-2 focus:ring-[rgb(var(--theme-primary))]/20 disabled:bg-[rgb(var(--theme-bg))] disabled:text-[rgb(var(--theme-muted))]"
                 >
                   <option value="">Unassigned</option>
                   {members.map((m) => (
@@ -234,7 +273,7 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
             </div>
 
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-medium text-slate-500 mb-1.5">
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[rgb(var(--theme-muted))]">
                 <Tag size={11} />
                 Tags
               </label>
@@ -243,19 +282,24 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
                 type="text"
                 placeholder="design, frontend, bug (comma-separated)"
                 disabled={!canEditDetails}
-                className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition placeholder-slate-400"
+                className="w-full rounded-xl border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-surface))] px-3 py-2 text-sm text-[rgb(var(--theme-text))] transition placeholder-[rgb(var(--theme-muted))] focus:outline-none focus:ring-2 focus:ring-[rgb(var(--theme-primary))]/20 disabled:bg-[rgb(var(--theme-bg))] disabled:text-[rgb(var(--theme-muted))]"
               />
             </div>
 
             {task?.assignee && (
               <div className="flex items-center gap-2 pt-1">
                 <div
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium"
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white"
                   style={{ backgroundColor: getAvatarColor(task.assignee.full_name) }}
                 >
                   {getInitials(task.assignee.full_name)}
                 </div>
-                <span className="text-xs text-slate-500">Assigned to <span className="text-slate-700 font-medium">{task.assignee.full_name}</span></span>
+                <span className="text-xs text-[rgb(var(--theme-muted))]">
+                  Assigned to{' '}
+                  <span className="font-bold text-[rgb(var(--theme-text))]">
+                    {task.assignee.full_name}
+                  </span>
+                </span>
               </div>
             )}
 
@@ -265,21 +309,23 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="bg-red-50 border border-red-200 rounded-lg p-3"
+                  className="rounded-xl border border-red-500/20 bg-red-500/5 p-3"
                 >
-                  <p className="text-sm text-red-700 mb-3">Are you sure you want to delete this task? This cannot be undone.</p>
+                  <p className="mb-3 text-sm text-red-500">
+                    Are you sure you want to delete this task? This cannot be undone.
+                  </p>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={handleDelete}
-                      className="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-medium py-1.5 rounded-lg transition-colors"
+                      className="flex-1 rounded-xl bg-red-500 py-1.5 text-xs font-bold text-white transition-colors hover:bg-red-600"
                     >
                       Delete task
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowDeleteConfirm(false)}
-                      className="flex-1 border border-red-200 text-red-600 text-xs font-medium py-1.5 rounded-lg hover:bg-red-50 transition-colors"
+                      className="flex-1 rounded-xl border border-red-500/20 py-1.5 text-xs font-bold text-red-500 transition-colors hover:bg-red-500/5"
                     >
                       Cancel
                     </button>
@@ -288,12 +334,16 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
               )}
             </AnimatePresence>
 
-            <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <div
+              className={`flex items-center gap-2 border-t pt-3 ${
+                isDark ? 'border-white/10' : 'border-[rgb(var(--theme-border))]'
+              }`}
+            >
               {isEdit && canDelete && (
                 <button
                   type="button"
                   onClick={() => setShowDeleteConfirm(true)}
-                  className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                  className="rounded-lg p-2 text-[rgb(var(--theme-muted))] transition-colors hover:bg-red-500/10 hover:text-red-500"
                   title="Delete task"
                 >
                   <Trash2 size={15} />
@@ -303,20 +353,24 @@ export default function TaskModal({ task, projectId, members, onClose, defaultSt
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-2 text-sm font-medium text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+                className="rounded-xl border border-[rgb(var(--theme-border))] px-3.5 py-2 text-sm font-semibold text-[rgb(var(--theme-muted))] transition-colors hover:bg-[rgb(var(--theme-bg))]"
               >
                 Cancel
               </button>
               {statusOnlyMode && (
-                <p className="mr-auto text-xs text-slate-400">Members can update assigned task status only.</p>
+                <p className="mr-auto text-xs text-[rgb(var(--theme-muted))]">
+                  Members can update assigned task status only.
+                </p>
               )}
               <button
                 type="submit"
-                disabled={isSubmitting || (isEdit && !isDirty) || (!isAdmin && !canUpdateStatus)}
-                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+                disabled={
+                  isSubmitting || (isEdit && !isDirty) || (!isAdmin && !canUpdateStatus)
+                }
+                className="flex items-center gap-2 rounded-xl bg-[rgb(var(--theme-primary))] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[rgb(var(--theme-primary))]/20 transition-all hover:opacity-90 disabled:opacity-60"
               >
                 {isSubmitting ? (
-                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
                 ) : isEdit ? (
                   'Save changes'
                 ) : (

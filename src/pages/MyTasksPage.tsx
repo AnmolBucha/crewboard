@@ -3,8 +3,15 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import type { Task, TaskStatus, TaskPriority } from '../lib/database.types';
-import { PRIORITY_CONFIG, STATUS_CONFIG, WORKFLOW_STATUSES, formatDate, isOverdue, normalizeWorkflowStatus } from '../lib/utils';
-import { CheckSquare, Calendar, ExternalLink } from 'lucide-react';
+import {
+  PRIORITY_CONFIG,
+  STATUS_CONFIG,
+  WORKFLOW_STATUSES,
+  formatDate,
+  isOverdue,
+  normalizeWorkflowStatus,
+} from '../lib/utils';
+import { CheckSquare, Calendar, ExternalLink, Sparkles } from 'lucide-react';
 
 interface TaskWithProject extends Task {
   project?: { id: string; name: string; color: string } | null;
@@ -49,15 +56,21 @@ export default function MyTasksPage() {
   return (
     <div className="p-5 lg:p-6 max-w-3xl">
       <div className="mb-6">
-        <h1 className="text-lg font-semibold text-slate-900">My Tasks</h1>
-        <p className="text-sm text-slate-400 mt-0.5">{tasks.filter((t) => t.status !== 'done').length} open tasks assigned to you</p>
+        <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-bg))] px-3 py-1 text-[11px] font-semibold text-[rgb(var(--theme-muted))]">
+          <Sparkles size={12} className="text-[rgb(var(--theme-primary))]" />
+          My Tasks
+        </div>
+        <h1 className="text-lg font-bold text-[rgb(var(--theme-text))]">My Tasks</h1>
+        <p className="text-sm text-[rgb(var(--theme-muted))]">
+          {tasks.filter((t) => t.status !== 'done').length} open tasks assigned to you
+        </p>
       </div>
 
-      <div className="flex items-center gap-2 mb-6">
+      <div className="mb-6 flex items-center gap-2">
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value as TaskStatus | '')}
-          className="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white text-slate-600 outline-none focus:ring-2 focus:ring-blue-500"
+          className="rounded-xl border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-surface))] px-3 py-2 text-sm text-[rgb(var(--theme-text))] outline-none transition focus:ring-2 focus:ring-[rgb(var(--theme-primary))]/20"
         >
           <option value="">All statuses</option>
           {WORKFLOW_STATUSES.map((s) => (
@@ -67,7 +80,7 @@ export default function MyTasksPage() {
         <select
           value={filterPriority}
           onChange={(e) => setFilterPriority(e.target.value as TaskPriority | '')}
-          className="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white text-slate-600 outline-none focus:ring-2 focus:ring-blue-500"
+          className="rounded-xl border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-surface))] px-3 py-2 text-sm text-[rgb(var(--theme-text))] outline-none transition focus:ring-2 focus:ring-[rgb(var(--theme-primary))]/20"
         >
           <option value="">All priorities</option>
           {(['low', 'medium', 'high', 'urgent'] as TaskPriority[]).map((p) => (
@@ -79,27 +92,31 @@ export default function MyTasksPage() {
       {loading ? (
         <div className="space-y-2">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-slate-100 p-4 h-16 animate-pulse" />
+            <div key={i} className="animate-pulse rounded-2xl border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-card))] p-4 h-14" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center mb-3">
-            <CheckSquare size={22} className="text-green-500" />
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/5 ring-1 ring-emerald-500/10">
+            <CheckSquare size={24} className="text-emerald-500" />
           </div>
-          <h3 className="text-sm font-semibold text-slate-700 mb-1">You're all caught up!</h3>
-          <p className="text-xs text-slate-400">No tasks assigned to you right now.</p>
+          <h3 className="mb-1 text-sm font-bold text-[rgb(var(--theme-text))]">You're all caught up!</h3>
+          <p className="text-xs text-[rgb(var(--theme-muted))]">
+            {tasks.length === 0
+              ? 'No tasks assigned to you right now.'
+              : 'No tasks match the current filters'}
+          </p>
         </div>
       ) : (
         <div className="space-y-6">
           {grouped.overdue.length > 0 && (
-            <Section title="Overdue" color="text-red-600" tasks={grouped.overdue} />
+            <Section title="Overdue" color="text-red-500" tasks={grouped.overdue} />
           )}
           {grouped.upcoming.length > 0 && (
-            <Section title="Upcoming" color="text-slate-700" tasks={grouped.upcoming} />
+            <Section title="Upcoming" color="text-[rgb(var(--theme-text))]" tasks={grouped.upcoming} />
           )}
           {grouped.done.length > 0 && (
-            <Section title="Completed" color="text-slate-400" tasks={grouped.done} />
+            <Section title="Completed" color="text-[rgb(var(--theme-muted))]" tasks={grouped.done} />
           )}
         </div>
       )}
@@ -110,8 +127,8 @@ export default function MyTasksPage() {
 function Section({ title, color, tasks }: { title: string; color: string; tasks: TaskWithProject[] }) {
   return (
     <div>
-      <h2 className={`text-xs font-semibold uppercase tracking-wider mb-2.5 ${color}`}>{title}</h2>
-      <div className="bg-white rounded-xl border border-slate-100 overflow-hidden">
+      <h2 className={`mb-2.5 text-xs font-bold uppercase tracking-wider ${color}`}>{title}</h2>
+      <div className="overflow-hidden rounded-2xl border border-[rgb(var(--theme-border))] bg-[rgb(var(--theme-card))]">
         {tasks.map((task, i) => {
           const priority = PRIORITY_CONFIG[task.priority];
           const status = STATUS_CONFIG[normalizeWorkflowStatus(task.status)];
@@ -119,31 +136,33 @@ function Section({ title, color, tasks }: { title: string; color: string; tasks:
           return (
             <div
               key={task.id}
-              className={`flex items-center gap-3 px-4 py-3 ${i < tasks.length - 1 ? 'border-b border-slate-50' : ''} hover:bg-slate-50 transition-colors`}
+              className={`flex items-center gap-3 px-4 py-3 ${
+                i < tasks.length - 1 ? 'border-b border-[rgb(var(--theme-border))]/50' : ''
+              } hover:bg-[rgb(var(--theme-bg))] transition-colors`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${priority.dot}`} />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm text-slate-800 truncate">{task.title}</p>
+              <span className={`h-2 w-2 shrink-0 rounded-full ${priority.dot}`} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm text-[rgb(var(--theme-text))]">{task.title}</p>
                 {task.project && (
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: task.project.color }} />
-                    <span className="text-xs text-slate-400">{task.project.name}</span>
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: task.project.color }} />
+                    <span className="text-xs text-[rgb(var(--theme-muted))]">{task.project.name}</span>
                   </div>
                 )}
               </div>
               {task.due_date && (
-                <span className={`flex items-center gap-1 text-xs whitespace-nowrap ${overdue ? 'text-red-500' : 'text-slate-400'}`}>
+                <span className={`flex items-center gap-1 text-xs whitespace-nowrap ${overdue ? 'text-red-500' : 'text-[rgb(var(--theme-muted))]'}`}>
                   <Calendar size={11} />
                   {formatDate(task.due_date)}
                 </span>
               )}
-              <span className={`text-xs px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${status.color} ${status.bg}`}>
+              <span className={`rounded-lg px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${status.color} ${status.bg}`}>
                 {status.label}
               </span>
               {task.project && (
                 <Link
                   to={`/projects/${task.project.id}`}
-                  className="text-slate-300 hover:text-slate-500 transition-colors"
+                  className="text-[rgb(var(--theme-muted))] transition-colors hover:text-[rgb(var(--theme-text))]"
                 >
                   <ExternalLink size={13} />
                 </Link>

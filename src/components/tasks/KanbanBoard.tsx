@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { DragDropContext, Droppable, DropResult } from 'react-beautiful-dnd';
-import { Plus } from 'lucide-react';
+import { Plus, Circle } from 'lucide-react';
 import type { TaskWithMeta, TaskStatus, Profile, ProjectMember } from '../../lib/database.types';
 import { useTasks } from '../../contexts/TaskContext';
 import { STATUS_CONFIG, WORKFLOW_STATUSES, normalizeWorkflowStatus } from '../../lib/utils';
@@ -58,28 +58,45 @@ export default function KanbanBoard({ projectId, members, tasks: visibleTasks, c
   return (
     <>
       <DragDropContext onDragEnd={handleDragEnd}>
-        <div className="flex gap-3 overflow-x-auto pb-4 min-h-0">
+        <div className="flex gap-4 overflow-x-auto pb-4 min-h-0">
           {WORKFLOW_STATUSES.map((status) => {
             const config = STATUS_CONFIG[status];
             const colTasks = columns[status] ?? [];
             return (
-              <div
-                key={status}
-                className="flex-shrink-0 w-64 flex flex-col"
-              >
-                <div className={`flex items-center justify-between px-3 py-2.5 rounded-t-xl border-t-2 border-x ${config.border} bg-white mb-0.5`}
-                  style={{ borderTopColor: status === 'in_progress' ? '#3B82F6' : status === 'done' ? '#10B981' : '#E2E8F0' }}
-                >
+              <div key={status} className="flex shrink-0 w-72 flex-col">
+                <div className="mb-2 flex items-center justify-between rounded-t-xl bg-[rgb(var(--theme-card))] border border-[rgb(var(--theme-border))] px-3 py-2.5">
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs font-semibold ${config.color}`}>{config.label}</span>
-                    <span className="text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-full font-medium">
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center text-xs ${
+                        status === 'todo'
+                          ? 'text-slate-400'
+                          : status === 'in_progress'
+                            ? 'text-[rgb(var(--theme-primary))]'
+                            : 'text-emerald-500'
+                      }`}
+                    >
+                      <Circle
+                        size={12}
+                        fill={
+                          status === 'in_progress'
+                            ? 'rgb(var(--theme-primary))'
+                            : status === 'done'
+                              ? '#10B981'
+                              : 'none'
+                        }
+                      />
+                    </span>
+                    <span className="text-xs font-bold text-[rgb(var(--theme-text))]">
+                      {config.label}
+                    </span>
+                    <span className="rounded-lg bg-[rgb(var(--theme-bg))] px-1.5 py-0.5 text-[11px] font-bold text-[rgb(var(--theme-muted))]">
                       {colTasks.length}
                     </span>
                   </div>
                   {isAdmin && (
                     <button
                       onClick={() => openNewTask(status)}
-                      className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-0.5 rounded transition-colors"
+                      className="rounded-lg p-1 text-[rgb(var(--theme-muted))] transition-colors hover:bg-[rgb(var(--theme-bg))] hover:text-[rgb(var(--theme-primary))]"
                     >
                       <Plus size={14} />
                     </button>
@@ -91,8 +108,10 @@ export default function KanbanBoard({ projectId, members, tasks: visibleTasks, c
                     <div
                       ref={provided.innerRef}
                       {...provided.droppableProps}
-                      className={`flex-1 min-h-32 rounded-b-xl space-y-2 p-2 border border-t-0 transition-colors ${config.border} ${
-                        snapshot.isDraggingOver ? 'bg-blue-50' : 'bg-slate-50'
+                      className={`flex-1 min-h-32 rounded-b-xl space-y-2 p-2 border border-t-0 border-[rgb(var(--theme-border))] transition-colors ${
+                        snapshot.isDraggingOver
+                          ? 'bg-[rgb(var(--theme-primary))]/5'
+                          : 'bg-[rgb(var(--theme-bg))]'
                       }`}
                     >
                       {colTasks.map((task, index) => (
@@ -106,8 +125,17 @@ export default function KanbanBoard({ projectId, members, tasks: visibleTasks, c
                       ))}
                       {provided.placeholder}
                       {colTasks.length === 0 && !snapshot.isDraggingOver && (
-                        <div className="flex flex-col items-center justify-center py-6 text-center">
-                          <p className="text-xs text-slate-300">Drop tasks here</p>
+                        <div className="flex flex-col items-center justify-center py-8 text-center">
+                          <p className="text-xs text-[rgb(var(--theme-muted))]">
+                            {status === 'todo'
+                              ? 'No tasks to do'
+                              : status === 'in_progress'
+                                ? 'No tasks in progress'
+                                : 'No completed tasks'}
+                          </p>
+                          <p className="mt-1 text-[11px] text-[rgb(var(--theme-muted))]/50">
+                            {isAdmin ? 'Click + to add one' : 'Waiting for tasks'}
+                          </p>
                         </div>
                       )}
                     </div>

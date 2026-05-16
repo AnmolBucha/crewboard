@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import { useProjects } from '../../contexts/ProjectContext';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const PAGE_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -15,6 +16,7 @@ export default function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { fetchProjects } = useProjects();
+  const { theme } = useTheme();
 
   useEffect(() => {
     fetchProjects();
@@ -26,10 +28,16 @@ export default function AppLayout() {
 
   const title = PAGE_TITLES[location.pathname] || '';
 
+  const isDark = theme !== 'aurora-light';
+
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
+    <div
+      className={`flex h-screen overflow-hidden ${
+        isDark ? 'bg-[rgb(var(--theme-bg))]' : 'bg-[rgb(var(--theme-bg))]'
+      }`}
+    >
       <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden">
         <Navbar onMenuClick={() => setMobileMenuOpen(true)} title={title} />
         <main className="flex-1 overflow-y-auto">
           <Outlet />
